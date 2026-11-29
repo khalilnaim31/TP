@@ -1,4 +1,4 @@
-package uphf.astro.persistance;
+package uphf.astro.modele;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -13,20 +13,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import uphf.astro.modele.Agence;
-import uphf.astro.modele.Carte;
-import uphf.astro.modele.Competence;
-import uphf.astro.modele.CorpsCeleste;
-import uphf.astro.modele.Directeur;
-import uphf.astro.modele.Mission;
-import uphf.astro.modele.Operateur;
-import uphf.astro.modele.Position;
-import uphf.astro.modele.Rover;
-import uphf.astro.simulation.ParametresSimulation;
-
-/** Persistance JPA dans une base H2 en mémoire (une base neuve par test). */
 class RapportRepositoryTest {
-
     private static int compteur;
     private RapportRepository repository;
 
@@ -47,7 +34,7 @@ class RapportRepositoryTest {
 
         List<RapportMission> tous = repository.trouverTous();
         assertEquals(2, tous.size());
-        assertNotNull(tous.get(0).getId()); // id généré par JPA
+        assertNotNull(tous.get(0).getId());
         assertEquals("Ares", tous.get(0).getNomMission());
     }
 

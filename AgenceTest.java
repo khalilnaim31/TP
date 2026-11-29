@@ -1,4 +1,4 @@
-package uphf.astro.simulation;
+package uphf.astro.modele;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -21,22 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import uphf.astro.modele.Agence;
-import uphf.astro.modele.Carte;
-import uphf.astro.modele.Competence;
-import uphf.astro.modele.CorpsCeleste;
-import uphf.astro.modele.Directeur;
-import uphf.astro.modele.EtatMission;
-import uphf.astro.modele.Mission;
-import uphf.astro.modele.MissionImpossibleException;
-import uphf.astro.modele.Operateur;
-import uphf.astro.modele.Position;
-import uphf.astro.modele.Rover;
-import uphf.astro.persistance.RapportMission;
-
-/** Simulation multi-thread : limite de 3 missions, attente du rapport, arrêt propre. */
 class AgenceTest {
-
     private static final long TEMPS_PAR_ZONE_MS = 20;
 
     private Agence agence;
@@ -63,7 +48,6 @@ class AgenceTest {
         return nouvelle;
     }
 
-    /** Mission avec son propre opérateur et son propre rover (aucun conflit de ressources). */
     private Mission planifier(Agence cible, int numero, LocalDate date, int nombreZones) {
         Operateur pilote = new Operateur(100 + numero, "Pilote" + numero, "P", "F", "06", Competence.PILOTAGE_ROVER);
         Rover rover = new Rover(numero, "Rover" + numero, new Position(0, 0));
@@ -84,7 +68,7 @@ class AgenceTest {
         Mission mission = planifier(agence, 1, LocalDate.of(2027, 1, 1), 5);
 
         assertSame(mission, agence.lancerProchaineMission());
-        assertEquals(EtatMission.EN_COURS, mission.getEtat()); // le main n'est pas bloqué
+        assertEquals(EtatMission.EN_COURS, mission.getEtat());
 
         RapportMission rapport = agence.attendreRapport(mission, 5, TimeUnit.SECONDS);
         assertNotNull(rapport);
@@ -106,7 +90,7 @@ class AgenceTest {
     @Test
     void auPlusTroisMissionsEnCours() throws Exception {
         agence.close();
-        agence = creerAgence(300, 42); // missions plus longues
+        agence = creerAgence(300, 42);
         List<Mission> missions = new ArrayList<>();
         for (int i = 1; i <= 4; i++) {
             missions.add(planifier(agence, i, LocalDate.of(2027, i, 1), 2));
@@ -119,7 +103,7 @@ class AgenceTest {
         assertEquals(3, agence.getNombreMissionsEnCours());
 
         agence.attendreRapport(missions.get(0), 5, TimeUnit.SECONDS);
-        assertSame(missions.get(3), agence.lancerProchaineMission()); // une place s'est libérée
+        assertSame(missions.get(3), agence.lancerProchaineMission());
     }
 
     @Test
@@ -139,13 +123,12 @@ class AgenceTest {
                     agence.lancerProchaineMission();
                     reussis.incrementAndGet();
                 } catch (MissionImpossibleException | InterruptedException refuse) {
-                    // attendu pour le 4e lancement
                 }
             });
             lanceurs.add(lanceur);
             lanceur.start();
         }
-        depart.countDown(); // les 4 threads lancent en même temps
+        depart.countDown();
         for (Thread lanceur : lanceurs) {
             lanceur.join();
         }
